@@ -1,0 +1,49 @@
+#XML parsing
+
+Initially tried to parse the files with Jackson FasterXml instead of JAXB.
+- lighter
+- reading incrementally large files is described: https://github.com/FasterXML/jackson-dataformat-xml
+
+## DTDs
+There are 2 DTDs in Clarivate's Knowledge Base: https://support.clarivate.com/Endnote/s/article/EndNote-XML-Document-Type-Definition?language=en_US
+Only the EndNote_X1_X4_Web is used hereafter.
+
+POJOs can be generated with JAXB's xjc program:
+
+```
+xjc -dtd -d generatedsrc -p edu.dedupendnote.domain.xml.endnote .\EndNote_X1_X4_Web.dtd
+```
+However:
+- EndNote XML output files can have elements not present in the DTD, e.g. 'alt-periodical' (with content comparable to 'periodical')
+- EndNote XML output files have a far simpler structure than the DTD?
+  - elements with an optional child element "style" do not use attributes and content ('<pages end="74" start="70"></pages>')
+  - elements with an optional child element "style" always use this child element ('<pages><style face="normal" font="default" size="100%">70-74</style></pages>')
+- Styling in EndNote uses its own format, nicely not overlapping. With "green retention rate at 15" underlined, and "at 15 minutes" bold and italic, has the following XML:
+```
+<title>
+	<style face="normal" font="default" size="100%">Right hepatectomy for hepatocellular carcinoma in patients with an indocyanine </style>
+	<style face="underline" font="default" size="100%">green retention rate </style>
+	<style face="bold italic underline" font="default" size="100%">at 15</style>
+	<style face="bold italic" font="default" size="100%"> minutes</style>
+	<style face="normal" font="default" size="100%"> of 10% or higher</style>
+</title>
+```
+- The POJOs generated with xjc cannot parse the EndNote XML files as is: several changes are necessary in the POJOs
+- Zotero XML output files use the same DTD but makes other choices. According to https://forums.zotero.org/discussion/102844/export-to-endnote-xml-format, Zotero uses no child element 'style', and does not use the attributes, but puts all data in the elements content'. E.g. "<pages>70-74</pages>"
+. **TODO:** more examples
+- Zotero styling could be different (see https://github.com/zotero/translators/blob/4a8bd03064a56420dcfa0910791eba1b9447e99a/Endnote%20XML.js) **TODO:** check
+
+## Preliminary choice:
+- make a simplified EndNote DTD and a simplified Zotero DTD
+- ??? do not use enhancement with XML output because DedupEndNote cannot garantee that the styling will be kept with the enhanced content
+
+## EndNote DTD, ...
+- 'PCDATA' removed if it is an alternative of 'style'
+- attributes removed if there is a style child element
+- added an element alt-periodical (copied from periodical)
+- generate POJOs with: xjc -dtd -d generatedsrc -p edu.dedupendnote.domain.xml.endnote .\EndNote_X1_X4_Web_EndNotesubtype.dtd
+- change POJOs:
+  - 'javax.xml.bind' changed to 'jakarta.xml.bind'
+  - rename Records and Record to EndnoteXmlRecord(s). Mind the faulty refactoring changes in the annotations (name = "records" is changed into name="endnotexmlrecords" etc)
+  - prepend on all "protected String value" the annotation "@JacksonXmlText"
+  - in (AltPeriodical) element "abbr-1" add the annotation "@JsonProperty("abbr-1")" because otherwise Jackson will not recognize the element. Strangely enough the child element "full-title" does not need this extra annotation. Is this a bug in Jackson: error when the character after the hyphen is a number?
