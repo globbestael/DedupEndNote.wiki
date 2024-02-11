@@ -14,8 +14,14 @@ xjc -dtd -d generatedsrc -p edu.dedupendnote.domain.xml.endnote .\EndNote_X1_X4_
 However:
 - EndNote XML output files can have elements not present in the DTD, e.g. 'alt-periodical' (with content comparable to 'periodical')
 - EndNote XML output files have a far simpler structure than the DTD?
-  - elements with an optional child element "style" do not use attributes or content (as in: '<pages end="74" start="70"></pages>')
-  - elements with an optional child element "style" always use this child element 'style' ('<pages><style face="normal" font="default" size="100%">70-74</style></pages>')
+  - elements with an optional child element "style" do not use attributes or content, as in:
+```
+<pages end="74" start="70"></pages>
+```
+  - elements with an optional child element "style" always use this child element 'style':
+```
+<pages><style face="normal" font="default" size="100%">70-74</style></pages>
+```
 - Styling in EndNote uses its own format, nicely not overlapping. With "green retention rate at 15" underlined, and "at 15 minutes" bold and italic, has the following XML:
 ```
 <title>
