@@ -20,7 +20,9 @@ However:
 ```
   - elements with an optional child element "style" always use this child element 'style':
 ```
-<pages><style face="normal" font="default" size="100%">70-74</style></pages>
+<pages>
+    <style face="normal" font="default" size="100%">70-74</style>
+</pages>
 ```
 - Styling in EndNote uses its own format, nicely not overlapping. With "green retention rate at 15" underlined, and "at 15 minutes" bold and italic, has the following XML:
 ```
