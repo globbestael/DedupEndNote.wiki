@@ -41,7 +41,10 @@ However:
 - 'PCDATA' removed if it is an alternative of 'style'
 - attributes removed if there is a style child element
 - added an element alt-periodical (copied from periodical)
-- generate POJOs with: xjc -dtd -d generatedsrc -p edu.dedupendnote.domain.xml.endnote .\EndNote_X1_X4_Web_EndNotesubtype.dtd
+- generate POJOs with:
+```
+xjc -dtd -d generatedsrc -p edu.dedupendnote.domain.xml.endnote .\EndNote_X1_X4_Web_EndNotesubtype.dtd
+```
 - change POJOs:
   - 'javax.xml.bind' changed to 'jakarta.xml.bind'
   - rename Records and Record to EndnoteXmlRecord(s). Mind the faulty refactoring changes in the annotations (name = "records" is changed into name="endnotexmlrecords" etc)
