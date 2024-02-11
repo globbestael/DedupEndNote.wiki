@@ -1,4 +1,4 @@
-#XML parsing
+# XML parsing
 
 Initially tried to parse the files with Jackson FasterXml instead of JAXB.
 - lighter
