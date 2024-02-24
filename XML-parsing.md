@@ -11,6 +11,8 @@ POJOs can be generated with JAXB's xjc program:
 ```
 xjc -dtd -d generatedsrc -p edu.dedupendnote.domain.xml.endnote .\EndNote_X1_X4_Web.dtd
 ```
+xjc from downloaded jaxrb-ri-4.0.3.zip at https://eclipse-ee4j.github.io/jaxb-ri/
+
 However:
 - EndNote XML output files can have elements not present in the DTD, e.g. 'alt-periodical' (with content comparable to 'periodical')
 - EndNote XML output files have a far simpler structure than the DTD?
