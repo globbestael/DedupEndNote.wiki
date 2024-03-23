@@ -60,3 +60,25 @@ xjc -dtd -d generatedsrc -p edu.dedupendnote.domain.xml.endnote .\EndNote_X1_X4_
   - rename Records and Record to EndnoteXmlRecord(s). Mind the faulty refactoring changes in the annotations (name = "records" is changed into name="endnotexmlrecords" etc)
   - prepend on all "protected String value" the annotation "@JacksonXmlText"
   - in (AltPeriodical) element "abbr-1" add the annotation "@JsonProperty("abbr-1")" because otherwise Jackson will not recognize the element. Strangely enough the child element "full-title" does not need this extra annotation. Is this a bug in Jackson: error when the character after the hyphen is a number?
+
+### Problem with output
+The output file has NOT the same format as the input file, see e.g. the style element
+
+Input:
+```xml
+<pages>
+	<style face="normal" font="default" size="100%">278-285</style>
+</pages>
+```
+
+Output:
+```xml
+<pages>
+	<style>
+		<color/>
+		<face>normal</face>
+		<font>default</font>
+		<size>100%</size>179-192</style>
+</pages>
+```
+***VERDICT:*** Do not use FasterXML for this
